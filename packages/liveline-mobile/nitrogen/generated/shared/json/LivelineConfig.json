@@ -30,6 +30,7 @@
     "momentum": true,
     "fill": true,
     "scrub": true,
+    "onScrub": true,
     "tooltipY": true,
     "tooltipOutline": true,
     "padding": true,
@@ -52,6 +53,7 @@
     "locale": true,
     "useGrouping": true,
     "fontFamily": true,
+    "fontDesign": true,
     "hybridRef": true
   }
 }

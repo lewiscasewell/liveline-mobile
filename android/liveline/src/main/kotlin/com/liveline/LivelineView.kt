@@ -20,6 +20,7 @@ import com.liveline.core.AutoRange
 import com.liveline.core.BadgeVariant
 import com.liveline.core.Clock
 import com.liveline.core.Domain
+import com.liveline.core.FontDesign
 import com.liveline.core.Interpolate
 import com.liveline.core.Intervals
 import com.liveline.core.LivelineCandle
@@ -101,9 +102,27 @@ class LivelineView @JvmOverloads constructor(
         set(v) { field = v; invalidate() }
     /** Haptic feedback on degen bursts. */
     var haptics: Boolean = true
-    /** Custom typeface for numbers/labels; `null` = monospace (tabular digits). */
+    /** Custom typeface for numbers/labels; `null` = the [fontDesign] system face. */
     var numberTypeface: Typeface? = null
         set(v) { field = v; applyTypeface() }
+    /** System font design used when [numberTypeface] is `null`. Default monospace. */
+    var fontDesign: FontDesign = FontDesign.MONOSPACED
+        set(v) { field = v; applyTypeface() }
+    /**
+     * Called with the data point under the scrub crosshair, snapped to the
+     * nearest sample (line mode) or the hovered candle's close (candle mode).
+     * Fires only when the snapped point changes, not every frame, and with
+     * `null` when the finger lifts. Not emitted in multi-series mode.
+     */
+    var onScrub: ((LivelinePoint?) -> Unit)? = null
+    private var lastScrubPoint: LivelinePoint? = null
+
+    /** Sends [p] to [onScrub] if it differs from the last point sent. */
+    private fun reportScrub(p: LivelinePoint?) {
+        if (p == lastScrubPoint) return
+        lastScrubPoint = p
+        onScrub?.invoke(p)
+    }
     /** Vertical offset (points) of the crosshair tooltip text. */
     var tooltipY: Double = 14.0
     /** Stroke an outline behind the crosshair tooltip text for legibility. */
@@ -298,7 +317,7 @@ class LivelineView @JvmOverloads constructor(
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { scrubbing = true; hoverX = e.x; parent?.requestDisallowInterceptTouchEvent(true); return true }
             MotionEvent.ACTION_MOVE -> { hoverX = e.x; return true }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { scrubbing = false; parent?.requestDisallowInterceptTouchEvent(false); return true }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { scrubbing = false; reportScrub(null); parent?.requestDisallowInterceptTouchEvent(false); return true }
         }
         return false
     }
@@ -306,11 +325,20 @@ class LivelineView @JvmOverloads constructor(
     private fun fmt(v: Double): String =
         formatValue?.invoke(v) ?: (valuePrefix + String.format("%.${valueDecimals}f", v) + valueSuffix)
 
-    /** Applies the custom typeface (or monospace) to every text paint. */
+    /** Applies the custom typeface (or the [fontDesign] face) to every text
+     *  paint. Proportional faces get the `tnum` feature so digits stay tabular. */
     private fun applyTypeface() {
-        val tf = numberTypeface ?: Typeface.MONOSPACE
-        labelPaint.typeface = tf; timeLabelPaint.typeface = tf; badgeTextPaint.typeface = tf
-        overlayPaint.typeface = tf; tipPaint.typeface = tf; seriesLabelPaint.typeface = tf
+        val tf = numberTypeface ?: when (fontDesign) {
+            FontDesign.MONOSPACED -> Typeface.MONOSPACE
+            FontDesign.SERIF -> Typeface.SERIF
+            FontDesign.DEFAULT, FontDesign.ROUNDED -> Typeface.SANS_SERIF
+        }
+        val features = if (tf == Typeface.MONOSPACE) null else "tnum"
+        for (p in listOf(labelPaint, timeLabelPaint, badgeTextPaint, overlayPaint, tipPaint, seriesLabelPaint)) {
+            p.typeface = tf; p.fontFeatureSettings = features
+        }
+        obPaint.typeface = Typeface.create(tf, Typeface.BOLD); obPaint.fontFeatureSettings = features
+        refLabelPaint.typeface = if (numberTypeface == null && fontDesign == FontDesign.MONOSPACED) Typeface.DEFAULT else tf
         invalidate()
     }
 
@@ -563,7 +591,13 @@ class LivelineView @JvmOverloads constructor(
             canvas.drawText(fmt(displayValue), padL, padT - dp(14f), overlayPaint)
         }
 
-        // 11. Crosshair (scrubbing).
+        // 11. Crosshair (scrubbing). `onScrub` gets the nearest real sample to
+        // the (live-dot-clamped) crosshair time; deduped so it fires on change.
+        if (scrubbing) {
+            val hx = hoverX.coerceIn(padL, endX)
+            val t = leftEdge + ((hx - padL) / chartW) * (rightEdge - leftEdge)
+            Interpolate.nearestIndex(buffer, t)?.let { reportScrub(buffer[it]) }
+        }
         if (crossFade > 0.02) drawCrosshair(canvas, padL, padT, chartH, chartW, leftEdge, rightEdge, endX, crossFade) { v -> toY(v) }
 
         // 12. Degen sparks, then unwind the shake transform.
@@ -1026,6 +1060,7 @@ class LivelineView @JvmOverloads constructor(
             canvas.drawLine(hx, padT, hx, padT + chartH, crossPaint)
             val t = leftEdge + ((hx - padL) / chartW) * (rightEdge - leftEdge)
             val c = visible.lastOrNull { t >= it.time && t < it.time + candleWidth } ?: visible.last()
+            if (scrubbing) reportScrub(LivelinePoint(c.time, c.close))
             if (op >= 0.1 && width >= 200) {
                 val vc = if (c.close >= c.open) bull else bear
                 val timeText = timeFmt("jmmss").format(Date((c.time * 1000).toLong()))

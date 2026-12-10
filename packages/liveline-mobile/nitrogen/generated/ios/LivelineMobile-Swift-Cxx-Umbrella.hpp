@@ -14,6 +14,8 @@ namespace margelo::nitro::liveline { struct CandlePoint; }
 namespace margelo::nitro::liveline { class HybridLivelineSpec; }
 // Forward declaration of `LivelineBadgeVariant` to properly resolve imports.
 namespace margelo::nitro::liveline { enum class LivelineBadgeVariant; }
+// Forward declaration of `LivelineFontDesign` to properly resolve imports.
+namespace margelo::nitro::liveline { enum class LivelineFontDesign; }
 // Forward declaration of `LivelineMode` to properly resolve imports.
 namespace margelo::nitro::liveline { enum class LivelineMode; }
 // Forward declaration of `LivelineMomentum` to properly resolve imports.
@@ -41,6 +43,7 @@ namespace margelo::nitro::liveline { struct WindowOption; }
 #include "CandlePoint.hpp"
 #include "HybridLivelineSpec.hpp"
 #include "LivelineBadgeVariant.hpp"
+#include "LivelineFontDesign.hpp"
 #include "LivelineMode.hpp"
 #include "LivelineMomentum.hpp"
 #include "LivelineOrderbook.hpp"

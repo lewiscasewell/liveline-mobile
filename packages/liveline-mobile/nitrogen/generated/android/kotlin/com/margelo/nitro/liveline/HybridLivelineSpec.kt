@@ -207,6 +207,20 @@ abstract class HybridLivelineSpec: HybridView() {
   @set:Keep
   abstract var scrub: Boolean?
   
+  abstract var onScrub: ((point: LivelinePoint?) -> Unit)?
+  
+  private var onScrub_cxx: Func_void_std__optional_LivelinePoint_?
+    @Keep
+    @DoNotStrip
+    get() {
+      return onScrub?.let { Func_void_std__optional_LivelinePoint__java(it) }
+    }
+    @Keep
+    @DoNotStrip
+    set(value) {
+      onScrub = value?.let { it }
+    }
+  
   @get:DoNotStrip
   @get:Keep
   @set:DoNotStrip
@@ -338,6 +352,12 @@ abstract class HybridLivelineSpec: HybridView() {
   @set:DoNotStrip
   @set:Keep
   abstract var fontFamily: String?
+  
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var fontDesign: LivelineFontDesign?
 
   // Methods
   @DoNotStrip

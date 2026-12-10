@@ -56,6 +56,8 @@ demo clip (see the README Preview) — not necessarily a clip of its own.
 | formatting: `formatValue`/`formatTime` | ✅ | — | — | — | ☑ | ☐ | Swift-native closures; RN/Kotlin use declarative valuePrefix/suffix/decimals + currency/locale |
 | `currency` / `locale` / `useGrouping` | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | **B/C gap** — native NumberFormatter |
 | `fontFamily` | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | **B/C gap** |
+| `fontDesign` ➕ | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | mobile addition; Android maps `rounded` → sans-serif |
+| `onScrub` ➕ | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | mobile addition (the touch analogue of web `onHover`); snapped, fires on change |
 | `surfaceColor` ➕ | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | mobile addition; **C gap** Android |
 | `haptics` ➕ | ✅ | ✅ | ✅ | ✅ | ☑ | ☐ | mobile addition; **B/C gap** |
 | `paletteOverrides` | ✅ | — | — | — | ☐ | ☐ | Swift-only escape hatch (closure; no RN prop) |

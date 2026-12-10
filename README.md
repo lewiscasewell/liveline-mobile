@@ -121,7 +121,11 @@ Liveline(data: data, value: value)
     .degen()
     .badgeVariant(.accent)
     .showValue()
-    .fontFamily("Inter")
+    .fontFamily("Inter")               // or a system design:
+    .fontDesign(.rounded)              //   SF Pro Rounded (used when no family)
+    .onScrub { point in                // snapped point on change, nil on release
+        inspected = point
+    }
     .locale(Locale(identifier: "de-DE"))
     .formatValue { String(format: "$%.2f", $0) }   // full control
     .windows([Window(label: "1m", secs: 60)])
@@ -168,6 +172,7 @@ import com.liveline.core.LivelinePoint
 import com.liveline.core.LivelineTheme
 import com.liveline.core.Momentum
 import com.liveline.core.BadgeVariant
+import com.liveline.core.FontDesign
 
 val chart = LivelineView(context).apply {
     color = Color.parseColor("#AB9EF3")
@@ -178,6 +183,8 @@ val chart = LivelineView(context).apply {
     badgeVariant = BadgeVariant.ACCENT
     showValue = true
     numberTypeface = Typeface.create("Inter", Typeface.NORMAL)
+    fontDesign = FontDesign.SERIF       // used when numberTypeface is null
+    onScrub = { point -> inspected = point }  // snapped point on change, null on release
     formatValue = { v -> "$%.2f".format(v) }   // full control
 }
 
@@ -200,7 +207,8 @@ As on iOS, `setData` is **backfill only**; drive the live feed with `push` (each
 new point is appended). Number/time formatting is per-frame, so use the
 `formatValue` closure and `numberTypeface` for localization on the Kotlin side —
 these are the native equivalents of the RN `currency` / `locale` / `fontFamily`
-props.
+props. `fontDesign = FontDesign.ROUNDED` maps to the default sans-serif, as
+Android has no system rounded face.
 
 ---
 

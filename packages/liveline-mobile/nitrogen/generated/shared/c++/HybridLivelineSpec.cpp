@@ -66,6 +66,8 @@ namespace margelo::nitro::liveline {
       prototype.registerHybridSetter("fill", &HybridLivelineSpec::setFill);
       prototype.registerHybridGetter("scrub", &HybridLivelineSpec::getScrub);
       prototype.registerHybridSetter("scrub", &HybridLivelineSpec::setScrub);
+      prototype.registerHybridGetter("onScrub", &HybridLivelineSpec::getOnScrub);
+      prototype.registerHybridSetter("onScrub", &HybridLivelineSpec::setOnScrub);
       prototype.registerHybridGetter("tooltipY", &HybridLivelineSpec::getTooltipY);
       prototype.registerHybridSetter("tooltipY", &HybridLivelineSpec::setTooltipY);
       prototype.registerHybridGetter("tooltipOutline", &HybridLivelineSpec::getTooltipOutline);
@@ -110,6 +112,8 @@ namespace margelo::nitro::liveline {
       prototype.registerHybridSetter("useGrouping", &HybridLivelineSpec::setUseGrouping);
       prototype.registerHybridGetter("fontFamily", &HybridLivelineSpec::getFontFamily);
       prototype.registerHybridSetter("fontFamily", &HybridLivelineSpec::setFontFamily);
+      prototype.registerHybridGetter("fontDesign", &HybridLivelineSpec::getFontDesign);
+      prototype.registerHybridSetter("fontDesign", &HybridLivelineSpec::setFontDesign);
       prototype.registerHybridMethod("push", &HybridLivelineSpec::push);
       prototype.registerHybridMethod("pushOrderbook", &HybridLivelineSpec::pushOrderbook);
     });

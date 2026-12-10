@@ -184,6 +184,11 @@ void JHybridLivelineStateUpdater::updateViewProps(jni::alias_ref<jni::JClass> /*
     hybridView->setScrub(newProps->scrub.get());
   }
   if (oldProps == nullptr
+        ? newProps->onScrub.isProvided()
+        : !newProps->onScrub.hasSameValue(oldProps->onScrub)) {
+    hybridView->setOnScrub(newProps->onScrub.get());
+  }
+  if (oldProps == nullptr
         ? newProps->tooltipY.isProvided()
         : !newProps->tooltipY.hasSameValue(oldProps->tooltipY)) {
     hybridView->setTooltipY(newProps->tooltipY.get());
@@ -292,6 +297,11 @@ void JHybridLivelineStateUpdater::updateViewProps(jni::alias_ref<jni::JClass> /*
         ? newProps->fontFamily.isProvided()
         : !newProps->fontFamily.hasSameValue(oldProps->fontFamily)) {
     hybridView->setFontFamily(newProps->fontFamily.get());
+  }
+  if (oldProps == nullptr
+        ? newProps->fontDesign.isProvided()
+        : !newProps->fontDesign.hasSameValue(oldProps->fontDesign)) {
+    hybridView->setFontDesign(newProps->fontDesign.get());
   }
 
   // Update hybridRef if it changed

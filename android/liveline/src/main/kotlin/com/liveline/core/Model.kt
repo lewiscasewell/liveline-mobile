@@ -37,6 +37,16 @@ enum class BadgeVariant(val value: String) {
     DEFAULT("default"), MINIMAL("minimal"), ACCENT("accent")
 }
 
+/**
+ * System font design for chart text when no custom typeface is set. Mirrors iOS
+ * `FontDesign`. Android has no system rounded face, so [ROUNDED] maps to the
+ * closest equivalent, the default sans-serif (Roboto). Every design keeps
+ * tabular digits.
+ */
+enum class FontDesign(val value: String) {
+    DEFAULT("default"), ROUNDED("rounded"), MONOSPACED("monospaced"), SERIF("serif")
+}
+
 /** Visual style of the time-window button bar. */
 enum class WindowStyle(val value: String) {
     DEFAULT("default"), ROUNDED("rounded"), TEXT("text")

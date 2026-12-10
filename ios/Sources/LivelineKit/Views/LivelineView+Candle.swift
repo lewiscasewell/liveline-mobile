@@ -132,7 +132,13 @@ extension LivelineView {
         // 5. Left-edge fade.
         drawLeftEdgeFade(ctx, w: w, h: h, padLeft: pad.left)
 
-        // 6. Crosshair (OHLC).
+        // 6. Crosshair (OHLC). `onScrub` reports the hovered candle's close; the
+        //    forming candle reports its raw close, not the eased display one, so
+        //    it fires on real ticks rather than every easing frame.
+        if isHovering, let hx = hoverX, let c = candleAt(x: hx, layout: layout, visible: visible) {
+            let close = (liveCandle?.time == c.time ? liveCandle?.close : nil) ?? c.close
+            reportScrub(LivelinePoint(time: c.time, value: close))
+        }
         if scrubAmount > 0.01, let hx = hoverX,
             let candle = candleAt(x: hx, layout: layout, visible: visible)
         {

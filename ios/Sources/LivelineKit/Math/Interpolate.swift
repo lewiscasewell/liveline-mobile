@@ -26,4 +26,21 @@ public enum Interpolate {
         let t = (time - p1.time) / dt
         return p1.value + (p2.value - p1.value) * t
     }
+
+    /// Index of the sample whose `time` is closest to `time` (ties go to the
+    /// earlier sample), or `nil` if the series is empty. Used to snap the scrub
+    /// crosshair to a real data point for `onScrub`. Points must be ascending.
+    public static func nearestIndex(_ points: [LivelinePoint], time: Double) -> Int? {
+        guard !points.isEmpty else { return nil }
+        let lastIndex = points.count - 1
+        if time <= points[0].time { return 0 }
+        if time >= points[lastIndex].time { return lastIndex }
+        var lo = 0
+        var hi = lastIndex
+        while hi - lo > 1 {
+            let mid = (lo + hi) >> 1
+            if points[mid].time <= time { lo = mid } else { hi = mid }
+        }
+        return (time - points[lo].time) <= (points[hi].time - time) ? lo : hi
+    }
 }

@@ -28,6 +28,10 @@
             }
         }
         public var items: [Item] = [] { didSet { rebuild() } }
+        /// System font design for the chip labels.
+        public var fontDesign: FontDesign = .monospaced {
+            didSet { if fontDesign != oldValue { rebuild() } }
+        }
 
         private let track = UIView()
         private var chips: [(id: String, view: UIView, dot: UIView, label: UILabel)] = []
@@ -52,7 +56,9 @@
                 : CGSize(width: UIView.noIntrinsicMetric, height: chipH + 8 + topInset * 2)
         }
 
-        private func font() -> UIFont { .systemFont(ofSize: 12, weight: .medium) }
+        private func font() -> UIFont {
+            LivelineView.systemFont(size: 12, weight: .medium, design: fontDesign, tabular: false)
+        }
 
         private func rebuild() {
             chips.forEach { $0.view.removeFromSuperview() }

@@ -472,6 +472,45 @@ const Surface: React.FC<DemoProps> = () => {
   )
 }
 
+const ScrubReadout: React.FC<DemoProps> = ({ dark }) => {
+  const { seed, attachHybridRef } = useWalkFeed(() => createWalk({ center: 2400, vol: 1.8 }), 2, 60, 1)
+  const [point, setPoint] = useState<LivelinePoint | null>(null)
+  const [events, setEvents] = useState(0)
+  const base = seed[seed.length - 1]?.value ?? 0
+  const delta = point ? point.value - base : 0
+  // The orb grows when the inspected price is above the latest backfill, and
+  // shrinks below it — driven entirely by onScrub (fires on change, not per frame).
+  const orb = 28 * (1 + Math.max(-0.5, Math.min(0.5, delta / 20)))
+  return (
+    <View style={styles.stack}>
+      <View style={styles.readoutRow}>
+        <View>
+          <Text style={[styles.readoutValue, dark ? styles.textLight : styles.textDark]}>
+            {point ? `$${point.value.toFixed(2)}` : 'Press and hold'}
+          </Text>
+          <Text style={[styles.readoutMeta, dark ? styles.textDim : styles.textDimLight]}>
+            {point ? new Date(point.time * 1000).toLocaleTimeString() : 'onScrub: null'} · {events} events
+          </Text>
+        </View>
+        <View style={[styles.orb, { width: orb, height: orb, borderRadius: orb / 2 }]} />
+      </View>
+      <Liveline
+        style={styles.card}
+        data={seed}
+        color='#d4a72c'
+        fontDesign='rounded'
+        valuePrefix='$'
+        theme={themeOf(dark)}
+        hybridRef={attachHybridRef()}
+        onScrub={(p) => {
+          setPoint(p)
+          setEvents((n) => n + 1)
+        }}
+      />
+    </View>
+  )
+}
+
 const DEMOS: Demo[] = [
   { id: 'basic', title: 'Basic', subtitle: 'A live value. Two props: data and value.', Comp: Basic },
   { id: 'momentum', title: 'Momentum', subtitle: 'Directional chevrons on the live dot; the badge tints green up / red down.', Comp: Momentum },
@@ -490,6 +529,7 @@ const DEMOS: Demo[] = [
   { id: 'paused', title: 'Paused', subtitle: 'Auto-toggles every 4s. Data keeps arriving while paused; on resume it catches up.', Comp: Paused },
   { id: 'stale', title: 'Stale feed', subtitle: 'The feed stops after 6s. The chart keeps scrolling; the line runs flat to the edge.', Comp: Stale },
   { id: 'stress', title: 'Stress tests', subtitle: 'Extreme feeds that exercise the render loop under wild, chaotic, spiky and irregular input. Pick a pattern.', Comp: Stress },
+  { id: 'scrub', title: 'Scrub readout', subtitle: 'onScrub drives React from the crosshair: the snapped point updates the headline and orb, null on release. Rounded system font via fontDesign.', Comp: ScrubReadout },
   { id: 'surface', title: 'Custom surface', subtitle: 'The opt-in exception: an opaque surfaceColor paints its own card, independent of the theme.', Comp: Surface },
 ]
 
@@ -623,6 +663,10 @@ const styles = StyleSheet.create({
   demoArea: { marginTop: 4 },
   card: { height: 320 },
   stack: { gap: 10 },
+  readoutRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
+  readoutValue: { fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  readoutMeta: { fontSize: 13, fontVariant: ['tabular-nums'] },
+  orb: { backgroundColor: '#d4a72c', marginRight: 12 },
   toggleRow: { flexDirection: 'row', gap: 6 },
   seg: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, backgroundColor: '#1c1c1e' },
   segOn: { backgroundColor: '#3b82f6' },

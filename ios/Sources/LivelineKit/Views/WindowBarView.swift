@@ -23,6 +23,8 @@
         public var showModeToggle: Bool = false { didSet { rebuildMode() } }
         public var isCandle: Bool = false { didSet { syncMode() } }
         public var fontFamily: String? { didSet { applyAppearance() } }
+        /// System font design for the buttons when ``fontFamily`` is unset.
+        public var fontDesign: FontDesign = .monospaced { didSet { applyAppearance() } }
 
         private let scroll = UIScrollView()
         private let intervalControl = UISegmentedControl()
@@ -96,7 +98,7 @@
 
         private func barFont(_ weight: UIFont.Weight) -> UIFont {
             guard let desc = LivelineView.resolveFont(fontFamily, weight: weight) else {
-                return .systemFont(ofSize: 12, weight: weight)
+                return LivelineView.systemFont(size: 12, weight: weight, design: fontDesign, tabular: false)
             }
             return UIFont(descriptor: desc, size: 12)
         }

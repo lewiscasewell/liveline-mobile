@@ -254,6 +254,12 @@ using namespace margelo::nitro::liveline::views;
           : !newViewProps.scrub.hasSameValue(oldViewProps->scrub)) {
       swiftPart.setScrub(newViewProps.scrub.get());
     }
+    // onScrub: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.onScrub.isProvided()
+          : !newViewProps.onScrub.hasSameValue(oldViewProps->onScrub)) {
+      swiftPart.setOnScrub(newViewProps.onScrub.get());
+    }
     // tooltipY: optional
     if (oldViewProps == nullptr
           ? newViewProps.tooltipY.isProvided()
@@ -385,6 +391,12 @@ using namespace margelo::nitro::liveline::views;
           ? newViewProps.fontFamily.isProvided()
           : !newViewProps.fontFamily.hasSameValue(oldViewProps->fontFamily)) {
       swiftPart.setFontFamily(newViewProps.fontFamily.get());
+    }
+    // fontDesign: optional
+    if (oldViewProps == nullptr
+          ? newViewProps.fontDesign.isProvided()
+          : !newViewProps.fontDesign.hasSameValue(oldViewProps->fontDesign)) {
+      swiftPart.setFontDesign(newViewProps.fontDesign.get());
     }
 
     // Update hybridRef if it changed

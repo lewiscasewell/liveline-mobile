@@ -11,6 +11,7 @@ import com.liveline.LivelineView
 import com.liveline.SeriesLegendView
 import com.liveline.WindowBarView
 import com.liveline.core.BadgeVariant as CoreBadge
+import com.liveline.core.FontDesign as CoreFontDesign
 import com.liveline.core.LivelineCandle as CoreCandle
 import com.liveline.core.LivelineMode as CoreMode
 import com.liveline.core.LivelineTheme as CoreTheme
@@ -68,6 +69,7 @@ class HybridLivelineView(context: Context) : HybridLivelineSpec() {
             chart.mode = if (candle) CoreMode.CANDLE else CoreMode.LINE
             onModeChange?.invoke(if (candle) LivelineMode.CANDLE else LivelineMode.LINE)
         }
+        chart.onScrub = { p -> onScrub?.invoke(p?.let { LivelinePoint(it.time, it.value) }) }
         seriesLegend.onToggle = { id ->
             val visible = chart.toggleSeries(id)
             onSeriesToggle?.invoke(id, visible)
@@ -232,6 +234,7 @@ class HybridLivelineView(context: Context) : HybridLivelineSpec() {
         set(v) { field = v; if (v != null) chart.fill = v }
     override var scrub: Boolean? = null
         set(v) { field = v; if (v != null) chart.scrub = v }
+    override var onScrub: ((point: LivelinePoint?) -> Unit)? = null
     override var tooltipY: Double? = null
         set(v) { field = v; if (v != null) chart.tooltipY = v }
     override var tooltipOutline: Boolean? = null
@@ -285,6 +288,17 @@ class HybridLivelineView(context: Context) : HybridLivelineSpec() {
         set(v) {
             field = v
             chart.numberTypeface = v?.takeIf { it.isNotEmpty() }?.let { resolveTypeface(it) }
+        }
+    // Android has no system rounded face; `rounded` maps to the default sans-serif.
+    override var fontDesign: LivelineFontDesign? = null
+        set(v) {
+            field = v
+            chart.fontDesign = when (v) {
+                LivelineFontDesign.DEFAULT -> CoreFontDesign.DEFAULT
+                LivelineFontDesign.ROUNDED -> CoreFontDesign.ROUNDED
+                LivelineFontDesign.SERIF -> CoreFontDesign.SERIF
+                else -> CoreFontDesign.MONOSPACED
+            }
         }
 
     // ── Methods ─────────────────────────────────────────────────────────────
