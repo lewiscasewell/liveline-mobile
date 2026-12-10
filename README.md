@@ -104,7 +104,7 @@ formatting/localization, and every prop).
 straight from GitHub:
 
 ```swift
-.package(url: "https://github.com/lewiscasewell/liveline-mobile", from: "0.1.1")
+.package(url: "https://github.com/lewiscasewell/liveline-mobile", from: "0.1.2")
 // then: import LivelineKit
 ```
 
@@ -159,7 +159,7 @@ single `liveline` artifact (engine + renderer in one AAR), Android 7+ / minSdk 2
 
 ```kotlin
 // build.gradle.kts
-implementation("io.github.lewiscasewell:liveline:0.1.1")
+implementation("io.github.lewiscasewell:liveline:0.1.2")
 ```
 
 `com.liveline.LivelineView` is a plain Android `View` whose property names match
@@ -247,7 +247,8 @@ preallocated and fixed-capacity.
 [watchman](https://facebook.github.io/watchman/) (`brew install watchman`), then
 `npx expo run:ios` or `npx expo run:android` (a dev build — the prebuild + native
 linking are automatic). Adding a new native iOS source file to `LivelineKit`
-requires a `pod install` in `examples/rn/ios`; changing the Nitro spec
+requires re-running `npx expo run:ios` (it re-runs `pod install` in the generated
+iOS project); changing the Nitro spec
 (`src/Liveline.nitro.ts`) requires a nitrogen regen.
 
 - **Format:** `swift format --configuration .swift-format --in-place --recursive ios/Sources`
