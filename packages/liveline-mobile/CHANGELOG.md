@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/lewiscasewell/liveline-mobile/compare/v0.1.2...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* add onScrub callback and fontDesign prop ([#16](https://github.com/lewiscasewell/liveline-mobile/issues/16)) ([c85d1d3](https://github.com/lewiscasewell/liveline-mobile/commit/c85d1d35d259dbb54abaabd5674695cf91f847ff))
+* morph the line's shape between data sets instead of snapping its detail ([847cc52](https://github.com/lewiscasewell/liveline-mobile/commit/847cc524b023e1ff8d9f79e4e9442ea5db147ab5))
+
+
+### Bug Fixes
+
+* **ios:** scrubbing no longer scrolls an enclosing scroll view ([847cc52](https://github.com/lewiscasewell/liveline-mobile/commit/847cc524b023e1ff8d9f79e4e9442ea5db147ab5))
+* removing the `value` prop no longer throws "Value is null" ([847cc52](https://github.com/lewiscasewell/liveline-mobile/commit/847cc524b023e1ff8d9f79e4e9442ea5db147ab5))
+
 ## [0.1.2](https://github.com/lewiscasewell/liveline-mobile/compare/v0.1.1...v0.1.2) (2026-09-15)
 
 
