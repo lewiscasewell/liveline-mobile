@@ -26,4 +26,17 @@ final class InterpolateTests: XCTestCase {
     func testEmptyReturnsNil() {
         XCTAssertNil(Interpolate.atTime([], time: 1))
     }
+
+    func testNearestIndexSnapsToClosestSample() {
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: 4), 0)
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: 6), 1)
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: 5), 0)  // tie → earlier
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: 16), 2)
+    }
+
+    func testNearestIndexClampsAndHandlesEmpty() {
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: -5), 0)
+        XCTAssertEqual(Interpolate.nearestIndex(points, time: 100), 2)
+        XCTAssertNil(Interpolate.nearestIndex([], time: 1))
+    }
 }

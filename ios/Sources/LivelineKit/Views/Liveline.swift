@@ -58,6 +58,8 @@ public struct Liveline: View {
     private var formatTime: ((Double) -> String)?
     private var formattingLocale: Locale = .current
     private var fontFamily: String?
+    private var fontDesign: FontDesign = .monospaced
+    private var onScrub: ((LivelinePoint?) -> Void)?
 
     // Candle mode.
     private var mode: LivelineMode = .line
@@ -151,6 +153,14 @@ public struct Liveline: View {
     public func locale(_ v: Locale) -> Self { with { $0.formattingLocale = v } }
     /// Font family for all chart text (registered by the app). Default: system mono.
     public func fontFamily(_ v: String?) -> Self { with { $0.fontFamily = v } }
+    /// System font design for all chart text (e.g. `.rounded` for SF Pro
+    /// Rounded), used when no ``fontFamily(_:)`` is set. Digits stay tabular.
+    /// Default `.monospaced`.
+    public func fontDesign(_ v: FontDesign) -> Self { with { $0.fontDesign = v } }
+    /// Called with the data point under the scrub crosshair — snapped to the
+    /// nearest sample (or the hovered candle's close) — whenever it changes, and
+    /// with `nil` when the finger lifts. Not called in multi-series mode.
+    public func onScrub(_ f: @escaping (LivelinePoint?) -> Void) -> Self { with { $0.onScrub = f } }
     /// Multi-series mode: a set of equal-peer lines (each with its own colour,
     /// endpoint dot, dashed baseline and label). A non-empty array replaces
     /// `data`/`value` and renders a legend of toggle chips above the chart. Feed
@@ -249,6 +259,8 @@ public struct Liveline: View {
             let barDark = c.theme != .light
             if container.windowBar.isDark != barDark { container.windowBar.isDark = barDark }
             container.windowBar.fontFamily = c.fontFamily
+            container.windowBar.fontDesign = c.fontDesign
+            container.legend.fontDesign = c.fontDesign
             if !c.windows.isEmpty {
                 let signature = c.windows.map { "\($0.label)|\($0.secs)" }.joined(separator: ",")
                 if signature != context.coordinator.windowSignature {
@@ -292,6 +304,11 @@ public struct Liveline: View {
             if let f = c.formatTime { view.formatTime = f }
             view.formattingLocale = c.formattingLocale
             view.fontFamily = c.fontFamily
+            view.fontDesign = c.fontDesign
+            context.coordinator.onScrub = c.onScrub
+            if initial {
+                view.onScrub = { [weak coordinator = context.coordinator] p in coordinator?.onScrub?(p) }
+            }
 
             view.setOrderbook(c.orderbook)
 
@@ -327,6 +344,7 @@ public struct Liveline: View {
             var legendIsDark: Bool?
             var windowSignature: String?
             var onModeChange: ((LivelineMode) -> Void)?
+            var onScrub: ((LivelinePoint?) -> Void)?
         }
     }
 

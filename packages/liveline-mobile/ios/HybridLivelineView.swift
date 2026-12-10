@@ -41,6 +41,9 @@ final class HybridLivelineView: HybridLivelineSpec {
             self.bar.isCandle = candle
             self.onModeChange?(candle ? .candle : .line)
         }
+        chart.onScrub = { [weak self] p in
+            self?.onScrub?(p.map { LivelinePoint(time: $0.time, value: $0.value) })
+        }
         legend.isHidden = true
         legend.onToggle = { [weak self] id in
             guard let self else { return }
@@ -228,6 +231,8 @@ final class HybridLivelineView: HybridLivelineSpec {
     var scrub: Bool? {
         didSet { chart.scrub = scrub ?? true }
     }
+    /// Notifies JS of the snapped scrub point (deduped natively), `nil` on release.
+    var onScrub: ((_ point: LivelinePoint?) -> Void)?
     var tooltipY: Double? {
         didSet { chart.tooltipY = tooltipY ?? 14 }
     }
@@ -313,6 +318,20 @@ final class HybridLivelineView: HybridLivelineSpec {
             let f = (fontFamily?.isEmpty ?? true) ? nil : fontFamily
             chart.fontFamily = f
             bar.fontFamily = f
+        }
+    }
+    var fontDesign: LivelineFontDesign? {
+        didSet {
+            let d: LivelineKit.FontDesign
+            switch fontDesign {
+            case .default: d = .default
+            case .rounded: d = .rounded
+            case .serif: d = .serif
+            case .monospaced, .none: d = .monospaced
+            }
+            chart.fontDesign = d
+            bar.fontDesign = d
+            legend.fontDesign = d
         }
     }
 

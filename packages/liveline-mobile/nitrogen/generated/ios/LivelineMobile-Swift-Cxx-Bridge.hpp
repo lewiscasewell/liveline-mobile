@@ -14,6 +14,8 @@ namespace margelo::nitro::liveline { struct CandlePoint; }
 namespace margelo::nitro::liveline { class HybridLivelineSpec; }
 // Forward declaration of `LivelineBadgeVariant` to properly resolve imports.
 namespace margelo::nitro::liveline { enum class LivelineBadgeVariant; }
+// Forward declaration of `LivelineFontDesign` to properly resolve imports.
+namespace margelo::nitro::liveline { enum class LivelineFontDesign; }
 // Forward declaration of `LivelineMode` to properly resolve imports.
 namespace margelo::nitro::liveline { enum class LivelineMode; }
 // Forward declaration of `LivelineMomentum` to properly resolve imports.
@@ -45,6 +47,7 @@ namespace LivelineMobile { class HybridLivelineSpec_cxx; }
 #include "CandlePoint.hpp"
 #include "HybridLivelineSpec.hpp"
 #include "LivelineBadgeVariant.hpp"
+#include "LivelineFontDesign.hpp"
 #include "LivelineMode.hpp"
 #include "LivelineMomentum.hpp"
 #include "LivelineOrderbook.hpp"
@@ -420,6 +423,58 @@ namespace margelo::nitro::liveline::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<LivelinePoint>
+  /**
+   * Specialized version of `std::optional<LivelinePoint>`.
+   */
+  using std__optional_LivelinePoint_ = std::optional<LivelinePoint>;
+  inline std::optional<LivelinePoint> create_std__optional_LivelinePoint_(const LivelinePoint& value) noexcept {
+    return std::optional<LivelinePoint>(value);
+  }
+  inline bool has_value_std__optional_LivelinePoint_(const std::optional<LivelinePoint>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline LivelinePoint get_std__optional_LivelinePoint_(const std::optional<LivelinePoint>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(const std::optional<LivelinePoint>& /* point */)>
+  /**
+   * Specialized version of `std::function<void(const std::optional<LivelinePoint>&)>`.
+   */
+  using Func_void_std__optional_LivelinePoint_ = std::function<void(const std::optional<LivelinePoint>& /* point */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::optional<LivelinePoint>& / * point * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__optional_LivelinePoint__Wrapper final {
+  public:
+    explicit Func_void_std__optional_LivelinePoint__Wrapper(std::function<void(const std::optional<LivelinePoint>& /* point */)>&& func): _function(std::make_unique<std::function<void(const std::optional<LivelinePoint>& /* point */)>>(std::move(func))) {}
+    inline void call(std::optional<LivelinePoint> point) const noexcept {
+      _function->operator()(point);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::optional<LivelinePoint>& /* point */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__optional_LivelinePoint_ create_Func_void_std__optional_LivelinePoint_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__optional_LivelinePoint__Wrapper wrap_Func_void_std__optional_LivelinePoint_(Func_void_std__optional_LivelinePoint_ value) noexcept {
+    return Func_void_std__optional_LivelinePoint__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>
+  /**
+   * Specialized version of `std::optional<std::function<void(const std::optional<LivelinePoint>& / * point * /)>>`.
+   */
+  using std__optional_std__function_void_const_std__optional_LivelinePoint______point______ = std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>;
+  inline std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>> create_std__optional_std__function_void_const_std__optional_LivelinePoint______point______(const std::function<void(const std::optional<LivelinePoint>& /* point */)>& value) noexcept {
+    return std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void_const_std__optional_LivelinePoint______point______(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void(const std::optional<LivelinePoint>& /* point */)> get_std__optional_std__function_void_const_std__optional_LivelinePoint______point______(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::optional<LivelinePadding>
   /**
    * Specialized version of `std::optional<LivelinePadding>`.
@@ -473,6 +528,21 @@ namespace margelo::nitro::liveline::bridge::swift {
     return optional.has_value();
   }
   inline LivelineOrderbook get_std__optional_LivelineOrderbook_(const std::optional<LivelineOrderbook>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<LivelineFontDesign>
+  /**
+   * Specialized version of `std::optional<LivelineFontDesign>`.
+   */
+  using std__optional_LivelineFontDesign_ = std::optional<LivelineFontDesign>;
+  inline std::optional<LivelineFontDesign> create_std__optional_LivelineFontDesign_(const LivelineFontDesign& value) noexcept {
+    return std::optional<LivelineFontDesign>(value);
+  }
+  inline bool has_value_std__optional_LivelineFontDesign_(const std::optional<LivelineFontDesign>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline LivelineFontDesign get_std__optional_LivelineFontDesign_(const std::optional<LivelineFontDesign>& optional) noexcept {
     return optional.value();
   }
   

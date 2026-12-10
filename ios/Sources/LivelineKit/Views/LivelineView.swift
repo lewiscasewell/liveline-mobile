@@ -62,6 +62,11 @@ public final class LivelineView: UIView {
     public var fill: Bool = true
     /// Enable crosshair scrubbing. Default `true`.
     public var scrub: Bool = true
+    /// Called with the data point under the scrub crosshair, snapped to the
+    /// nearest real sample (line mode) or the hovered candle's close (candle
+    /// mode). Fires only when the snapped point changes — not every frame — and
+    /// with `nil` when the finger lifts. Not emitted in multi-series mode.
+    public var onScrub: ((LivelinePoint?) -> Void)?
     /// Pulsing ring on the live dot. Default `true`.
     public var pulse: Bool = true
     /// Tighten the Y range so small moves fill the height. Default `false`.
@@ -100,6 +105,16 @@ public final class LivelineView: UIView {
     public var fontFamily: String? {
         didSet {
             guard fontFamily != oldValue else { return }
+            valueLabel.font = tickerFont()
+            setNeedsDisplay()
+        }
+    }
+    /// System font design for all chart text when ``fontFamily`` is unset or
+    /// can't be resolved — e.g. `.rounded` for SF Pro Rounded. Numeric labels
+    /// keep monospaced (tabular) digits in every design. Default `.monospaced`.
+    public var fontDesign: FontDesign = .monospaced {
+        didSet {
+            guard fontDesign != oldValue else { return }
             valueLabel.font = tickerFont()
             setNeedsDisplay()
         }
@@ -234,6 +249,8 @@ public final class LivelineView: UIView {
 
     var scrubAmount: Double = 0
     private var lastHover: (x: CGFloat, value: Double, time: Double)?
+    /// The last point sent to ``onScrub`` (deduplicates per-frame updates).
+    private var lastScrubPoint: LivelinePoint?
 
     // Smooth window (interval) transition.
     var displayWindow: Double = 30
@@ -1086,9 +1103,18 @@ public final class LivelineView: UIView {
             setNeedsDisplay()
         case .ended, .cancelled, .failed:
             isHovering = false
+            reportScrub(nil)
         default:
             break
         }
+    }
+
+    /// Sends `point` to ``onScrub`` if it differs from the last one sent, so the
+    /// callback fires on snapped-point changes rather than every frame.
+    func reportScrub(_ point: LivelinePoint?) {
+        guard point != lastScrubPoint else { return }
+        lastScrubPoint = point
+        onScrub?(point)
     }
 
     /// Recomputes the hovered sample. `emitHaptics` is only true for real finger
@@ -1107,8 +1133,12 @@ public final class LivelineView: UIView {
         let maxX = pad.left + CGFloat((now - leftEdge) / (rightEdge - leftEdge)) * (w - pad.left - pad.right)
         let clampedX = min(hx, maxX)
         let t = leftEdge + Double((clampedX - pad.left) / (w - pad.left - pad.right)) * (rightEdge - leftEdge)
-        if let v = Interpolate.atTime(buffer.elements, time: t) {
+        let points = buffer.elements
+        if let v = Interpolate.atTime(points, time: t) {
             lastHover = (clampedX, v, t)
+        }
+        if isHovering, mode == .line, !isMultiSeries, let i = Interpolate.nearestIndex(points, time: t) {
+            reportScrub(points[i])
         }
         if emitHaptics, haptics, isHovering {
             let idx = Int(clampedX / 6)  // a tap roughly every 6pt of travel

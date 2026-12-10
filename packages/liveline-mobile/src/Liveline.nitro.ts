@@ -81,6 +81,16 @@ export type LivelineMomentum = 'off' | 'auto' | 'up' | 'down' | 'flat'
 /** Badge visual style: `default` (accent-filled) or `minimal` (neutral pill). */
 export type LivelineBadgeVariant = 'default' | 'minimal' | 'accent'
 
+/**
+ * System font design for chart text (used when `fontFamily` is unset).
+ * - `default`: SF Pro (iOS) / Roboto (Android).
+ * - `rounded`: SF Pro Rounded on iOS. Android has no system rounded face, so it
+ *   falls back to the default sans-serif.
+ * - `monospaced`: SF Mono / system monospace — the chart's default.
+ * - `serif`: New York (iOS) / system serif (Android).
+ */
+export type LivelineFontDesign = 'default' | 'rounded' | 'monospaced' | 'serif'
+
 /** Visual style of the built-in time-window bar. */
 export type LivelineWindowStyle = 'default' | 'rounded' | 'text'
 
@@ -210,6 +220,15 @@ export interface LivelineProps extends HybridViewProps {
   fill?: boolean
   /** Enable the touch crosshair (press-and-hold to scrub). Default `true`. */
   scrub?: boolean
+  /**
+   * Fires with the data point under the scrub crosshair — snapped to the
+   * nearest real sample (line mode) or the hovered candle's `{ time, close }`
+   * (candle mode) — whenever that snapped point changes (not every frame), and
+   * with no point when the finger lifts. Not emitted in multi-series mode.
+   *
+   * The `<Liveline>` wrapper surfaces the release as `null`.
+   */
+  onScrub?: (point?: LivelinePoint) => void
   /** Vertical offset (points) of the crosshair tooltip text. Default `14`. */
   tooltipY?: number
   /** Stroke an outline behind the crosshair tooltip text. Default `true`. */
@@ -281,6 +300,14 @@ export interface LivelineProps extends HybridViewProps {
    * Default: the system monospaced font.
    */
   fontFamily?: string
+  /**
+   * System font design for all chart text when `fontFamily` is unset (or not
+   * registered) — e.g. `'rounded'` for SF Pro Rounded, which is a design of the
+   * system font rather than a named family, so `fontFamily` can't reach it.
+   * Numeric labels keep monospaced (tabular) digits in every design. Android
+   * maps `'rounded'` to its default sans-serif. Default `'monospaced'`.
+   */
+  fontDesign?: LivelineFontDesign
 }
 
 /** Imperative methods, reached via `hybridRef`. */

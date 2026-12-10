@@ -102,6 +102,8 @@ namespace margelo::nitro::liveline {
     void setFill(std::optional<bool> fill) override;
     std::optional<bool> getScrub() override;
     void setScrub(std::optional<bool> scrub) override;
+    std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>> getOnScrub() override;
+    void setOnScrub(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& onScrub) override;
     std::optional<double> getTooltipY() override;
     void setTooltipY(std::optional<double> tooltipY) override;
     std::optional<bool> getTooltipOutline() override;
@@ -146,6 +148,8 @@ namespace margelo::nitro::liveline {
     void setUseGrouping(std::optional<bool> useGrouping) override;
     std::optional<std::string> getFontFamily() override;
     void setFontFamily(const std::optional<std::string>& fontFamily) override;
+    std::optional<LivelineFontDesign> getFontDesign() override;
+    void setFontDesign(std::optional<LivelineFontDesign> fontDesign) override;
 
   public:
     // Methods

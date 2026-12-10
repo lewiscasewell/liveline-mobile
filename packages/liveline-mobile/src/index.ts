@@ -52,7 +52,7 @@ const NativeLiveline = getHostComponent<LivelineProps, LivelineMethods>(
 // (coalesced to sentinels below) or callbacks (wrapped separately).
 type DefaultableProps = Omit<
   LivelineProps,
-  'data' | 'value' | 'series' | 'candles' | 'liveCandle' | 'referenceLine' | 'orderbook' | 'windows' | 'onWindowChange' | 'onModeChange' | 'onSeriesToggle' | 'padding'
+  'data' | 'value' | 'series' | 'candles' | 'liveCandle' | 'referenceLine' | 'orderbook' | 'windows' | 'onWindowChange' | 'onModeChange' | 'onSeriesToggle' | 'onScrub' | 'padding'
 >
 const defaults: Required<DefaultableProps> = {
   color: '#3b82f6',
@@ -91,6 +91,7 @@ const defaults: Required<DefaultableProps> = {
   locale: '',
   useGrouping: true,
   fontFamily: '',
+  fontDesign: 'monospaced',
 }
 
 // The native props now include the window bar (`windows`/`windowStyle`/
@@ -105,11 +106,17 @@ type LivelineComponentProps = React.ComponentProps<typeof NativeLiveline>
  */
 export type LivelineComponentPropsPublic = Omit<
   LivelineComponentProps,
-  'onWindowChange' | 'onModeChange' | 'onSeriesToggle' | 'currency' | 'orderbook'
+  'onWindowChange' | 'onModeChange' | 'onSeriesToggle' | 'onScrub' | 'currency' | 'orderbook'
 > & {
   onWindowChange?: (secs: number) => void
   onModeChange?: (mode: LivelineMode) => void
   onSeriesToggle?: (id: string, visible: boolean) => void
+  /**
+   * The scrubbed data point (snapped to the nearest sample, or the hovered
+   * candle's close) each time it changes, then `null` when the finger lifts.
+   * Fires on change, not per frame, so it's cheap to drive React state from.
+   */
+  onScrub?: (point: LivelinePoint | null) => void
   // Native side takes any string; narrow the public API to valid ISO 4217 codes.
   currency?: LivelineCurrency
   // Public API takes web-style `[price, size]` tuples; converted for native.
@@ -225,7 +232,7 @@ export function useLiveline() {
  */
 export function Liveline(props: LivelineComponentPropsPublic): React.ReactElement {
   const ctxRef = React.useContext(LivelineRefContext)
-  const { onWindowChange, onModeChange, onSeriesToggle, ...rest } = props
+  const { onWindowChange, onModeChange, onSeriesToggle, onScrub, ...rest } = props
   // Auto-register with the nearest LivelineProvider when the caller didn't pass
   // a hybridRef, so `useLiveline().push()` works with zero manual wiring.
   const autoHybridRef = React.useMemo(
@@ -248,6 +255,7 @@ export function Liveline(props: LivelineComponentPropsPublic): React.ReactElemen
   if (onWindowChange) merged.onWindowChange = callback(onWindowChange)
   if (onModeChange) merged.onModeChange = callback(onModeChange)
   if (onSeriesToggle) merged.onSeriesToggle = callback(onSeriesToggle)
+  if (onScrub) merged.onScrub = callback((point?: LivelinePoint) => onScrub(point ?? null))
   return React.createElement(NativeLiveline, merged)
 }
 
@@ -267,5 +275,6 @@ export type {
   LivelineTheme,
   LivelineMomentum,
   LivelineBadgeVariant,
+  LivelineFontDesign,
 } from './Liveline.nitro'
 export type { LivelineCurrency } from './currencies'

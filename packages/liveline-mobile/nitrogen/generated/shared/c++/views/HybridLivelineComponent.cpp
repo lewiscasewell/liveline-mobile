@@ -46,6 +46,7 @@ namespace margelo::nitro::liveline::views {
     momentum(nitro::ReactProp<std::optional<LivelineMomentum>>::fromRawValue("Liveline", "momentum", rawProps, sourceProps.momentum)),
     fill(nitro::ReactProp<std::optional<bool>>::fromRawValue("Liveline", "fill", rawProps, sourceProps.fill)),
     scrub(nitro::ReactProp<std::optional<bool>>::fromRawValue("Liveline", "scrub", rawProps, sourceProps.scrub)),
+    onScrub(nitro::ReactProp<std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>>::fromRawValue("Liveline", "onScrub", rawProps, sourceProps.onScrub)),
     tooltipY(nitro::ReactProp<std::optional<double>>::fromRawValue("Liveline", "tooltipY", rawProps, sourceProps.tooltipY)),
     tooltipOutline(nitro::ReactProp<std::optional<bool>>::fromRawValue("Liveline", "tooltipOutline", rawProps, sourceProps.tooltipOutline)),
     padding(nitro::ReactProp<std::optional<LivelinePadding>>::fromRawValue("Liveline", "padding", rawProps, sourceProps.padding)),
@@ -68,6 +69,7 @@ namespace margelo::nitro::liveline::views {
     locale(nitro::ReactProp<std::optional<std::string>>::fromRawValue("Liveline", "locale", rawProps, sourceProps.locale)),
     useGrouping(nitro::ReactProp<std::optional<bool>>::fromRawValue("Liveline", "useGrouping", rawProps, sourceProps.useGrouping)),
     fontFamily(nitro::ReactProp<std::optional<std::string>>::fromRawValue("Liveline", "fontFamily", rawProps, sourceProps.fontFamily)),
+    fontDesign(nitro::ReactProp<std::optional<LivelineFontDesign>>::fromRawValue("Liveline", "fontDesign", rawProps, sourceProps.fontDesign)),
     hybridRef(nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridLivelineSpec>& /* ref */)>>>::fromRawValue("Liveline", "hybridRef", rawProps, sourceProps.hybridRef)) { }
 
   bool HybridLivelineProps::filterObjectKeys(const std::string& propName) {
@@ -98,6 +100,7 @@ namespace margelo::nitro::liveline::views {
       case hashString("momentum"): return true;
       case hashString("fill"): return true;
       case hashString("scrub"): return true;
+      case hashString("onScrub"): return true;
       case hashString("tooltipY"): return true;
       case hashString("tooltipOutline"): return true;
       case hashString("padding"): return true;
@@ -120,6 +123,7 @@ namespace margelo::nitro::liveline::views {
       case hashString("locale"): return true;
       case hashString("useGrouping"): return true;
       case hashString("fontFamily"): return true;
+      case hashString("fontDesign"): return true;
       case hashString("hybridRef"): return true;
       default: return false;
     }

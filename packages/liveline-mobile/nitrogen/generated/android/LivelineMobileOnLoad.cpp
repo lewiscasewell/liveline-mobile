@@ -19,6 +19,7 @@
 #include "JFunc_void_std__string_bool.hpp"
 #include "JFunc_void_double.hpp"
 #include "JFunc_void_LivelineMode.hpp"
+#include "JFunc_void_std__optional_LivelinePoint_.hpp"
 #include "views/JHybridLivelineStateUpdater.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
@@ -48,6 +49,7 @@ void registerAllNatives() {
   margelo::nitro::liveline::JFunc_void_std__string_bool_cxx::registerNatives();
   margelo::nitro::liveline::JFunc_void_double_cxx::registerNatives();
   margelo::nitro::liveline::JFunc_void_LivelineMode_cxx::registerNatives();
+  margelo::nitro::liveline::JFunc_void_std__optional_LivelinePoint__cxx::registerNatives();
   margelo::nitro::liveline::views::JHybridLivelineStateUpdater::registerNatives();
 
   // Register Nitro Hybrid Objects

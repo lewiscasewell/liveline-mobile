@@ -751,6 +751,44 @@ open class HybridLivelineSpec_cxx {
     }
   }
   
+  public final var onScrub: bridge.std__optional_std__function_void_const_std__optional_LivelinePoint______point______ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__optional_std__function_void_const_std__optional_LivelinePoint______point______ in
+        if let __unwrappedValue = self.__implementation.onScrub {
+          return bridge.create_std__optional_std__function_void_const_std__optional_LivelinePoint______point______({ () -> bridge.Func_void_std__optional_LivelinePoint_ in
+            let __closureWrapper = Func_void_std__optional_LivelinePoint_(__unwrappedValue)
+            return bridge.create_Func_void_std__optional_LivelinePoint_(__closureWrapper.toUnsafe())
+          }())
+        } else {
+          return .init()
+        }
+      }()
+    }
+    @inline(__always)
+    set {
+      self.__implementation.onScrub = { () -> ((_ point: LivelinePoint?) -> Void)? in
+        if bridge.has_value_std__optional_std__function_void_const_std__optional_LivelinePoint______point______(newValue) {
+          let __unwrapped = bridge.get_std__optional_std__function_void_const_std__optional_LivelinePoint______point______(newValue)
+          return { () -> (LivelinePoint?) -> Void in
+            let __wrappedFunction = bridge.wrap_Func_void_std__optional_LivelinePoint_(__unwrapped)
+            return { (__point: LivelinePoint?) -> Void in
+              __wrappedFunction.call({ () -> bridge.std__optional_LivelinePoint_ in
+                if let __unwrappedValue = __point {
+                  return bridge.create_std__optional_LivelinePoint_(__unwrappedValue)
+                } else {
+                  return .init()
+                }
+              }())
+            }
+          }()
+        } else {
+          return nil
+        }
+      }()
+    }
+  }
+  
   public final var tooltipY: bridge.std__optional_double_ {
     @inline(__always)
     get {
@@ -1255,6 +1293,23 @@ open class HybridLivelineSpec_cxx {
           return nil
         }
       }()
+    }
+  }
+  
+  public final var fontDesign: bridge.std__optional_LivelineFontDesign_ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__optional_LivelineFontDesign_ in
+        if let __unwrappedValue = self.__implementation.fontDesign {
+          return bridge.create_std__optional_LivelineFontDesign_(__unwrappedValue)
+        } else {
+          return .init()
+        }
+      }()
+    }
+    @inline(__always)
+    set {
+      self.__implementation.fontDesign = newValue.value
     }
   }
 

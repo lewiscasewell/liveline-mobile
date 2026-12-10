@@ -33,6 +33,8 @@ namespace margelo::nitro::liveline { struct LivelineReference; }
 namespace margelo::nitro::liveline { struct LivelineOrderbook; }
 // Forward declaration of `LivelineOrderbookLevel` to properly resolve imports.
 namespace margelo::nitro::liveline { struct LivelineOrderbookLevel; }
+// Forward declaration of `LivelineFontDesign` to properly resolve imports.
+namespace margelo::nitro::liveline { enum class LivelineFontDesign; }
 
 #include "LivelinePoint.hpp"
 #include <vector>
@@ -60,6 +62,7 @@ namespace margelo::nitro::liveline { struct LivelineOrderbookLevel; }
 #include "JLivelineBadgeVariant.hpp"
 #include "LivelineMomentum.hpp"
 #include "JLivelineMomentum.hpp"
+#include "JFunc_void_std__optional_LivelinePoint_.hpp"
 #include "LivelinePadding.hpp"
 #include "JLivelinePadding.hpp"
 #include "LivelineReference.hpp"
@@ -68,6 +71,8 @@ namespace margelo::nitro::liveline { struct LivelineOrderbookLevel; }
 #include "JLivelineOrderbook.hpp"
 #include "LivelineOrderbookLevel.hpp"
 #include "JLivelineOrderbookLevel.hpp"
+#include "LivelineFontDesign.hpp"
+#include "JLivelineFontDesign.hpp"
 
 namespace margelo::nitro::liveline {
 
@@ -429,6 +434,23 @@ namespace margelo::nitro::liveline {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JBoolean> /* scrub */)>("setScrub");
     method(_javaPart, scrub.has_value() ? jni::JBoolean::valueOf(scrub.value()) : nullptr);
   }
+  std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>> JHybridLivelineSpec::getOnScrub() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JFunc_void_std__optional_LivelinePoint_::javaobject>()>("getOnScrub_cxx");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional([&]() -> std::function<void(const std::optional<LivelinePoint>& /* point */)> {
+      if (__result->isInstanceOf(JFunc_void_std__optional_LivelinePoint__cxx::javaClassStatic())) [[likely]] {
+        auto downcast = jni::static_ref_cast<JFunc_void_std__optional_LivelinePoint__cxx::javaobject>(__result);
+        return downcast->cthis()->getFunction();
+      } else {
+        auto __resultRef = jni::make_global(__result);
+        return JNICallable<JFunc_void_std__optional_LivelinePoint_, void(std::optional<LivelinePoint>)>(std::move(__resultRef));
+      }
+    }()) : std::nullopt;
+  }
+  void JHybridLivelineSpec::setOnScrub(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& onScrub) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void_std__optional_LivelinePoint_::javaobject> /* onScrub */)>("setOnScrub_cxx");
+    method(_javaPart, onScrub.has_value() ? JFunc_void_std__optional_LivelinePoint__cxx::fromCpp(onScrub.value()) : nullptr);
+  }
   std::optional<double> JHybridLivelineSpec::getTooltipY() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JDouble>()>("getTooltipY");
     auto __result = method(_javaPart);
@@ -626,6 +648,15 @@ namespace margelo::nitro::liveline {
   void JHybridLivelineSpec::setFontFamily(const std::optional<std::string>& fontFamily) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* fontFamily */)>("setFontFamily");
     method(_javaPart, fontFamily.has_value() ? jni::make_jstring(fontFamily.value()) : nullptr);
+  }
+  std::optional<LivelineFontDesign> JHybridLivelineSpec::getFontDesign() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JLivelineFontDesign>()>("getFontDesign");
+    auto __result = method(_javaPart);
+    return __result != nullptr ? std::make_optional(__result->toCpp()) : std::nullopt;
+  }
+  void JHybridLivelineSpec::setFontDesign(std::optional<LivelineFontDesign> fontDesign) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JLivelineFontDesign> /* fontDesign */)>("setFontDesign");
+    method(_javaPart, fontDesign.has_value() ? JLivelineFontDesign::fromCpp(fontDesign.value()) : nullptr);
   }
 
   // Methods

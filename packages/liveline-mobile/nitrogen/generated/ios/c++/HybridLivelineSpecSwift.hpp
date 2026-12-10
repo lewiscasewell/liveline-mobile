@@ -38,6 +38,8 @@ namespace margelo::nitro::liveline { struct LivelineReference; }
 namespace margelo::nitro::liveline { struct LivelineOrderbook; }
 // Forward declaration of `LivelineOrderbookLevel` to properly resolve imports.
 namespace margelo::nitro::liveline { struct LivelineOrderbookLevel; }
+// Forward declaration of `LivelineFontDesign` to properly resolve imports.
+namespace margelo::nitro::liveline { enum class LivelineFontDesign; }
 
 #include "LivelinePoint.hpp"
 #include <vector>
@@ -56,6 +58,7 @@ namespace margelo::nitro::liveline { struct LivelineOrderbookLevel; }
 #include "LivelineReference.hpp"
 #include "LivelineOrderbook.hpp"
 #include "LivelineOrderbookLevel.hpp"
+#include "LivelineFontDesign.hpp"
 
 #include "LivelineMobile-Swift-Cxx-Umbrella.hpp"
 
@@ -285,6 +288,13 @@ namespace margelo::nitro::liveline {
     inline void setScrub(std::optional<bool> scrub) noexcept override {
       _swiftPart.setScrub(scrub);
     }
+    inline std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>> getOnScrub() noexcept override {
+      auto __result = _swiftPart.getOnScrub();
+      return __result;
+    }
+    inline void setOnScrub(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& onScrub) noexcept override {
+      _swiftPart.setOnScrub(onScrub);
+    }
     inline std::optional<double> getTooltipY() noexcept override {
       auto __result = _swiftPart.getTooltipY();
       return __result;
@@ -438,6 +448,13 @@ namespace margelo::nitro::liveline {
     }
     inline void setFontFamily(const std::optional<std::string>& fontFamily) noexcept override {
       _swiftPart.setFontFamily(fontFamily);
+    }
+    inline std::optional<LivelineFontDesign> getFontDesign() noexcept override {
+      auto __result = _swiftPart.getFontDesign();
+      return __result;
+    }
+    inline void setFontDesign(std::optional<LivelineFontDesign> fontDesign) noexcept override {
+      _swiftPart.setFontDesign(fontDesign);
     }
 
   public:

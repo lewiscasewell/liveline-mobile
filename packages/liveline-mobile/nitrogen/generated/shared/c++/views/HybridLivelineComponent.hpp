@@ -33,6 +33,7 @@
 #include "LivelinePadding.hpp"
 #include "LivelineReference.hpp"
 #include "LivelineOrderbook.hpp"
+#include "LivelineFontDesign.hpp"
 #include <memory>
 #include "HybridLivelineSpec.hpp"
 
@@ -82,6 +83,7 @@ namespace margelo::nitro::liveline::views {
     nitro::ReactProp<std::optional<LivelineMomentum>> momentum;
     nitro::ReactProp<std::optional<bool>> fill;
     nitro::ReactProp<std::optional<bool>> scrub;
+    nitro::ReactProp<std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>> onScrub;
     nitro::ReactProp<std::optional<double>> tooltipY;
     nitro::ReactProp<std::optional<bool>> tooltipOutline;
     nitro::ReactProp<std::optional<LivelinePadding>> padding;
@@ -104,6 +106,7 @@ namespace margelo::nitro::liveline::views {
     nitro::ReactProp<std::optional<std::string>> locale;
     nitro::ReactProp<std::optional<bool>> useGrouping;
     nitro::ReactProp<std::optional<std::string>> fontFamily;
+    nitro::ReactProp<std::optional<LivelineFontDesign>> fontDesign;
     nitro::ReactProp<std::optional<std::function<void(const std::shared_ptr<HybridLivelineSpec>& /* ref */)>>> hybridRef;
 
     [[nodiscard]]
@@ -134,6 +137,7 @@ namespace margelo::nitro::liveline::views {
              momentum.hasSameValue(other.momentum) &&
              fill.hasSameValue(other.fill) &&
              scrub.hasSameValue(other.scrub) &&
+             onScrub.hasSameValue(other.onScrub) &&
              tooltipY.hasSameValue(other.tooltipY) &&
              tooltipOutline.hasSameValue(other.tooltipOutline) &&
              padding.hasSameValue(other.padding) &&
@@ -156,6 +160,7 @@ namespace margelo::nitro::liveline::views {
              locale.hasSameValue(other.locale) &&
              useGrouping.hasSameValue(other.useGrouping) &&
              fontFamily.hasSameValue(other.fontFamily) &&
+             fontDesign.hasSameValue(other.fontDesign) &&
              hybridRef.hasSameValue(other.hybridRef);
     }
 
@@ -187,6 +192,7 @@ namespace margelo::nitro::liveline::views {
              momentum.isProvided() ||
              fill.isProvided() ||
              scrub.isProvided() ||
+             onScrub.isProvided() ||
              tooltipY.isProvided() ||
              tooltipOutline.isProvided() ||
              padding.isProvided() ||
@@ -209,6 +215,7 @@ namespace margelo::nitro::liveline::views {
              locale.isProvided() ||
              useGrouping.isProvided() ||
              fontFamily.isProvided() ||
+             fontDesign.isProvided() ||
              hybridRef.isProvided();
     }
 

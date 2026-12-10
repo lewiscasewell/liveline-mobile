@@ -36,6 +36,7 @@ public protocol HybridLivelineSpec_protocol: HybridObject, HybridView {
   var momentum: LivelineMomentum? { get set }
   var fill: Bool? { get set }
   var scrub: Bool? { get set }
+  var onScrub: ((_ point: LivelinePoint?) -> Void)? { get set }
   var tooltipY: Double? { get set }
   var tooltipOutline: Bool? { get set }
   var padding: LivelinePadding? { get set }
@@ -58,6 +59,7 @@ public protocol HybridLivelineSpec_protocol: HybridObject, HybridView {
   var locale: String? { get set }
   var useGrouping: Bool? { get set }
   var fontFamily: String? { get set }
+  var fontDesign: LivelineFontDesign? { get set }
 
   // Methods
   func push(point: LivelinePoint, seriesId: String?) throws -> Void

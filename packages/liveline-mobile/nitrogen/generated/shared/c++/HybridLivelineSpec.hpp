@@ -37,6 +37,8 @@ namespace margelo::nitro::liveline { struct LivelinePadding; }
 namespace margelo::nitro::liveline { struct LivelineReference; }
 // Forward declaration of `LivelineOrderbook` to properly resolve imports.
 namespace margelo::nitro::liveline { struct LivelineOrderbook; }
+// Forward declaration of `LivelineFontDesign` to properly resolve imports.
+namespace margelo::nitro::liveline { enum class LivelineFontDesign; }
 
 #include "LivelinePoint.hpp"
 #include <vector>
@@ -54,6 +56,7 @@ namespace margelo::nitro::liveline { struct LivelineOrderbook; }
 #include "LivelinePadding.hpp"
 #include "LivelineReference.hpp"
 #include "LivelineOrderbook.hpp"
+#include "LivelineFontDesign.hpp"
 
 namespace margelo::nitro::liveline {
 
@@ -134,6 +137,8 @@ namespace margelo::nitro::liveline {
       virtual void setFill(std::optional<bool> fill) = 0;
       virtual std::optional<bool> getScrub() = 0;
       virtual void setScrub(std::optional<bool> scrub) = 0;
+      virtual std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>> getOnScrub() = 0;
+      virtual void setOnScrub(const std::optional<std::function<void(const std::optional<LivelinePoint>& /* point */)>>& onScrub) = 0;
       virtual std::optional<double> getTooltipY() = 0;
       virtual void setTooltipY(std::optional<double> tooltipY) = 0;
       virtual std::optional<bool> getTooltipOutline() = 0;
@@ -178,6 +183,8 @@ namespace margelo::nitro::liveline {
       virtual void setUseGrouping(std::optional<bool> useGrouping) = 0;
       virtual std::optional<std::string> getFontFamily() = 0;
       virtual void setFontFamily(const std::optional<std::string>& fontFamily) = 0;
+      virtual std::optional<LivelineFontDesign> getFontDesign() = 0;
+      virtual void setFontDesign(std::optional<LivelineFontDesign> fontDesign) = 0;
 
     public:
       // Methods

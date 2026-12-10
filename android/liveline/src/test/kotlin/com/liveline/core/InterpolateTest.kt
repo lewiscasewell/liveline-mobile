@@ -32,4 +32,19 @@ class InterpolateTest {
     fun emptyReturnsNull() {
         assertNull(Interpolate.atTime(emptyList(), 1.0))
     }
+
+    @Test
+    fun nearestIndexSnapsToClosestSample() {
+        assertEquals(0, Interpolate.nearestIndex(points, 4.0))
+        assertEquals(1, Interpolate.nearestIndex(points, 6.0))
+        assertEquals(0, Interpolate.nearestIndex(points, 5.0)) // tie -> earlier
+        assertEquals(2, Interpolate.nearestIndex(points, 16.0))
+    }
+
+    @Test
+    fun nearestIndexClampsAndHandlesEmpty() {
+        assertEquals(0, Interpolate.nearestIndex(points, -5.0))
+        assertEquals(2, Interpolate.nearestIndex(points, 100.0))
+        assertNull(Interpolate.nearestIndex(emptyList(), 1.0))
+    }
 }

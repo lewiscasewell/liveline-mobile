@@ -458,6 +458,31 @@ natively). Falls back to the tabular monospace default.
 ```
 <!-- 🎥 record: default font vs a bundled custom font -->
 
+#### `fontDesign` ➕ — system font design
+
+Picks a design of the *system* font for all chart text (axis labels, badge,
+crosshair tooltip, value overlay, interval bar, legend) when `fontFamily` is
+unset or not registered. This is how you reach Apple's **SF Pro Rounded**: it's a
+design of the system font, not a named family, so `fontFamily` can't name it.
+Numeric labels keep monospaced (tabular) digits in every design, so ticking
+values don't jitter.
+
+`'default' | 'rounded' | 'monospaced' | 'serif'` — default `'monospaced'` (the
+chart's long-standing SF Mono look; in that design the interval bar and legend
+keep the regular system font).
+
+| Design | iOS | Android |
+| --- | --- | --- |
+| `'default'` | SF Pro | Roboto (sans-serif) |
+| `'rounded'` | SF Pro Rounded | Roboto (sans-serif) — Android has no system rounded face |
+| `'monospaced'` | SF Mono | system monospace |
+| `'serif'` | New York | system serif |
+
+```tsx
+<Liveline data={data} value={value} fontDesign='rounded' />
+```
+<!-- 🎥 record: monospaced vs rounded -->
+
 ### Momentum & effects
 
 #### `momentum` — direction cues
@@ -482,6 +507,26 @@ Default `true`.
 <Liveline data={data} value={value} scrub />
 ```
 <!-- 🎥 record: pressing and dragging along the line, crosshair + values -->
+
+#### `onScrub` ➕ — read the scrubbed point
+
+Reports what the crosshair is inspecting, so React can drive its own UI from it
+(a headline price, a date readout, an animation). The point is **snapped** to
+the nearest real sample (line mode) or the hovered candle's `{ time, close }`
+(candle mode). It fires **only when the snapped point changes** — not every
+frame — and with `null` when the finger lifts, so it's cheap to `setState`
+from. Not emitted in multi-series mode.
+
+```tsx
+const [inspected, setInspected] = useState<LivelinePoint | null>(null)
+
+<Text>{inspected ? fmt(inspected.value) : fmt(live)}</Text>
+<Liveline data={data} hybridRef={attachHybridRef()} onScrub={setInspected} />
+```
+
+The live feed still bypasses React (`push()`); only the scrub changes cross the
+bridge. Try the *Scrub readout* demo in [`examples/rn`](../../examples/rn).
+<!-- 🎥 record: scrubbing with a headline readout following the crosshair -->
 
 #### `tooltipY` / `tooltipOutline` — crosshair tooltip
 
@@ -765,15 +810,18 @@ localized month names & field order, 12/24-hour), and overridable:
 
 **Data & mode:** `data` · `value` · `series` · `orderbook` · `mode` · `candles` ·
 `candleWidth` · `liveCandle` · `onModeChange`
-**Appearance:** `color` · `theme` · `surfaceColor` · `fontFamily` · `lineWidth`
+**Appearance:** `color` · `theme` · `surfaceColor` · `fontFamily` · `fontDesign` ·
+`lineWidth`
 **Formatting:** `valuePrefix` · `valueSuffix` · `valueDecimals` · `currency` ·
 `locale` · `useGrouping`
 **Overlay & badge:** `showValue` · `valueMomentumColor` · `badge` · `badgeTail` ·
 `badgeVariant`
 **Momentum / effects:** `momentum` · `degen` · `haptics` · `pulse`
 **Interval bar:** `windows` · `window` · `windowStyle` · `onWindowChange`
-**Behaviour:** `grid` · `fill` · `scrub` · `exaggerate` · `paused` · `loading` ·
-`emptyText` · `referenceLine` · `lerpSpeed`
+**Behaviour:** `grid` · `fill` · `scrub` · `onScrub` · `tooltipY` · `tooltipOutline` ·
+`padding` · `exaggerate` · `paused` · `loading` · `emptyText` · `referenceLine` ·
+`lerpSpeed`
+**Multi-series:** `series` · `seriesToggleCompact` · `onSeriesToggle`
 **Imperative** (from `useLiveline()`): `attachHybridRef()` · `push(point, seriesId?)` ·
 `pushOrderbook({ bids, asks })`
 

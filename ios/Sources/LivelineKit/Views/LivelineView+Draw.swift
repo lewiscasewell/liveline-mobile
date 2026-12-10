@@ -43,22 +43,47 @@ extension LivelineView {
     func crosshairFont() -> UIFont { chartFont(size: 13, weight: .regular) }
     func tickerFont() -> UIFont { chartFont(size: 20, weight: .medium) }
 
-    /// Resolves a chart font. Defaults to the system monospaced font; with a
-    /// custom ``fontFamily`` it resolves that family at `weight` and applies
-    /// monospaced digits (so ticking numbers stay tabular). An unregistered
-    /// family falls back to the system monospaced font.
+    /// Resolves a chart font. With a custom ``fontFamily`` it resolves that
+    /// family at `weight`; otherwise (or if the family isn't registered) it uses
+    /// the system font in ``fontDesign``. Either way digits are monospaced, so
+    /// ticking numbers stay tabular.
     func chartFont(size: CGFloat, weight: UIFont.Weight) -> UIFont {
         guard let base = LivelineView.resolveFont(fontFamily, weight: weight) else {
-            return .monospacedSystemFont(ofSize: size, weight: weight)
+            return LivelineView.systemFont(size: size, weight: weight, design: fontDesign, tabular: true)
         }
-        // Request the monospaced-numbers OpenType feature; ignored if unsupported.
-        let mono = base.addingAttributes([
+        return UIFont(descriptor: LivelineView.tabularDigits(base), size: size)
+    }
+
+    /// Adds the monospaced-numbers OpenType feature; ignored if unsupported.
+    static func tabularDigits(_ desc: UIFontDescriptor) -> UIFontDescriptor {
+        desc.addingAttributes([
             .featureSettings: [[
                 UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
                 UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
             ]]
         ])
-        return UIFont(descriptor: mono, size: size)
+    }
+
+    /// The system font in `design`. `tabular` text (numbers) gets monospaced
+    /// digits; non-tabular chrome (bar buttons, legend, reference label) in the
+    /// `.monospaced` design keeps the regular system font, as it always has.
+    static func systemFont(
+        size: CGFloat, weight: UIFont.Weight, design: FontDesign, tabular: Bool
+    ) -> UIFont {
+        let systemDesign: UIFontDescriptor.SystemDesign
+        switch design {
+        case .monospaced:
+            return tabular
+                ? .monospacedSystemFont(ofSize: size, weight: weight)
+                : .systemFont(ofSize: size, weight: weight)
+        case .default: systemDesign = .default
+        case .rounded: systemDesign = .rounded
+        case .serif: systemDesign = .serif
+        }
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        var desc = base.fontDescriptor.withDesign(systemDesign) ?? base.fontDescriptor
+        if tabular { desc = tabularDigits(desc) }
+        return UIFont(descriptor: desc, size: size)
     }
 
     /// Resolves a custom font family to a descriptor, or `nil` if it can't be
@@ -827,7 +852,7 @@ extension LivelineView {
         if y < layout.padTop - 10 || y > layout.h - layout.padBottom + 10 { return }
         ctx.setLineWidth(1)
         if let label = ref.label, !label.isEmpty {
-            let font = UIFont.systemFont(ofSize: 11, weight: .medium)
+            let font = LivelineView.systemFont(size: 11, weight: .medium, design: fontDesign, tabular: false)
             let textW = (label as NSString).size(withAttributes: [.font: font]).width
             let centerX = layout.padLeft + layout.chartW / 2
             let gap: CGFloat = 8

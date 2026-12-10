@@ -38,6 +38,14 @@ namespace margelo::nitro::liveline::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const std::optional<LivelinePoint>& /* point */)>
+  Func_void_std__optional_LivelinePoint_ create_Func_void_std__optional_LivelinePoint_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = LivelineMobile::Func_void_std__optional_LivelinePoint_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::optional<LivelinePoint>& point) mutable -> void {
+      swiftClosure.call(point);
+    };
+  }
+  
   // pragma MARK: std::shared_ptr<HybridLivelineSpec>
   std::shared_ptr<HybridLivelineSpec> create_std__shared_ptr_HybridLivelineSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     LivelineMobile::HybridLivelineSpec_cxx swiftPart = LivelineMobile::HybridLivelineSpec_cxx::fromUnsafe(swiftUnsafePointer);
