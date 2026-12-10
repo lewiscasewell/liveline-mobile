@@ -117,7 +117,8 @@ final class HybridLivelineView: HybridLivelineSpec {
 
     var value: Double? {
         didSet {
-            guard let value, value != lastValue else { return }
+            // NaN is the JS wrapper's "unset" sentinel: removing `value` keeps the chart as it is.
+            guard let value, value.isFinite, value != lastValue else { return }
             lastValue = value
             chart.push(LivelineKit.LivelinePoint(time: Date().timeIntervalSince1970, value: value))
         }
