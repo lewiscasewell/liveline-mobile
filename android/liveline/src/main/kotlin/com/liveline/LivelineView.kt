@@ -26,6 +26,7 @@ import com.liveline.core.Intervals
 import com.liveline.core.LivelineCandle
 import com.liveline.core.LivelineMode
 import com.liveline.core.LivelinePoint
+import com.liveline.core.Morph
 import com.liveline.core.LivelineTheme
 import com.liveline.core.Momentum
 import com.liveline.core.MomentumDetect
@@ -205,6 +206,11 @@ class LivelineView @JvmOverloads constructor(
     fun seriesInfo(): List<Triple<String, Int, String>> = series.map { Triple(it.id, it.color, it.label ?: it.id) }
 
     fun setData(points: List<LivelinePoint>) {
+        // A replacement data set morphs from what is on screen (see Morph).
+        if (buffer.isNotEmpty() && mode == LivelineMode.LINE && !isMultiSeries) {
+            morphFrom = if (lastDrawnLine.size >= 2) lastDrawnLine else ArrayList(buffer)
+            morphPending = true
+        }
         buffer.clear()
         buffer.addAll(points)
         points.lastOrNull()?.let { value = it.value; displayValue = it.value }
@@ -222,6 +228,10 @@ class LivelineView @JvmOverloads constructor(
 
     // ── State ───────────────────────────────────────────────────────────────
     private val buffer = ArrayList<LivelinePoint>()
+    private var morphFrom: List<LivelinePoint> = emptyList()
+    private var morphStartMs = 0.0
+    private var morphPending = false
+    private var lastDrawnLine: List<LivelinePoint> = emptyList()
     private val domain = Domain()
     private var value = 0.0
     private var displayValue = 0.0
@@ -413,9 +423,19 @@ class LivelineView @JvmOverloads constructor(
 
         var startIdx = 0
         for (i in buffer.indices) if (buffer[i].time >= leftEdge) { startIdx = max(0, i - 1); break }
-        val visible = ArrayList<LivelinePoint>()
-        for (i in startIdx until buffer.size) if (buffer[i].time <= now) visible.add(buffer[i])
+        var visible: List<LivelinePoint> = ArrayList<LivelinePoint>().also { v ->
+            for (i in startIdx until buffer.size) if (buffer[i].time <= now) v.add(buffer[i])
+        }
         if (visible.size < 2) return
+
+        // New data set: ease the line's shape over the same 750 ms as the zoom.
+        if (morphPending) { morphPending = false; morphStartMs = nowMs }
+        if (morphFrom.isNotEmpty()) {
+            val t = (nowMs - morphStartMs) / 750.0
+            if (t >= 1) morphFrom = emptyList()
+            else visible = Morph.blend(morphFrom, visible, Morph.ease(t), leftEdge, now, displayWindow * 0.08)
+        }
+        lastDrawnLine = visible
 
         val speed = Domain.adaptiveSpeed(value, displayValue, domain.minVal, domain.maxVal, lerpSpeed)
         displayValue = Clock.lerp(displayValue, value, speed, dt)

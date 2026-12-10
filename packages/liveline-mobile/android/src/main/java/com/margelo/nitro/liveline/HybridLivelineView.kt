@@ -160,7 +160,7 @@ class HybridLivelineView(context: Context) : HybridLivelineSpec() {
     override var value: Double? = null
         set(v) {
             field = v
-            if (v != null && v != lastValue) {
+            if (v != null && v.isFinite() && v != lastValue) {
                 lastValue = v
                 chart.push(com.liveline.core.LivelinePoint(System.currentTimeMillis() / 1000.0, v))
             }

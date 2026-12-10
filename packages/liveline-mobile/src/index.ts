@@ -243,6 +243,8 @@ export function Liveline(props: LivelineComponentPropsPublic): React.ReactElemen
   const merged = { ...defaults, ...defined(rest) } as Record<string, unknown>
   if (merged.referenceLine == null) merged.referenceLine = { value: Number.NaN }
   if (merged.data == null) merged.data = []
+  // Removing `value` would send null, which Nitro rejects; NaN means "no new sample".
+  if (merged.value == null) merged.value = Number.NaN
   if (merged.series == null) merged.series = []
   if (merged.candles == null) merged.candles = []
   if (merged.windows == null) merged.windows = []

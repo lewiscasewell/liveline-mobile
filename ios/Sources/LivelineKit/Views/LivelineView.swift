@@ -259,6 +259,14 @@ public final class LivelineView: UIView {
     private var windowTransStartMs: Double = 0
     private var windowInited = false
 
+    // Shape morph when `setData` replaces the series (see ``Morph``).
+    private var morphFrom: [LivelinePoint] = []
+    private var morphStartMs: Double = 0
+    private var morphPending = false
+    /// The line drawn last frame, so a new data set morphs from what is on screen
+    /// (even mid-morph) rather than from the raw buffer.
+    private var lastDrawnLine: [LivelinePoint] = []
+
     private var pauseProgress: Double = 0
     private var timeDebt: Double = 0
     private var loadingAlpha: Double = 0
@@ -269,6 +277,8 @@ public final class LivelineView: UIView {
     private var displayLink: CADisplayLink?
     private var lastFrameMs: Double = 0
     private var scrubRecognizer: UILongPressGestureRecognizer?
+    /// Enclosing scroll views whose pan is held off while a scrub is active.
+    private var heldScrollViews: [UIScrollView] = []
 
     // MARK: Scrub input
 
@@ -485,6 +495,10 @@ public final class LivelineView: UIView {
     /// load (from empty) snaps the domain to initialise it.
     public func setData(_ points: [LivelinePoint]) {
         let wasEmpty = buffer.count == 0
+        if !wasEmpty, mode == .line, !isMultiSeries {
+            morphFrom = lastDrawnLine.count >= 2 ? lastDrawnLine : buffer.elements
+            morphPending = true
+        }
         // Keep any existing samples OLDER than the new series' start. Switching to
         // a narrower window (zoom in) then still has data covering the left, so
         // the zoom magnifies smoothly instead of chopping the line off; switching
@@ -887,6 +901,24 @@ public final class LivelineView: UIView {
             return
         }
 
+        // New data set: ease the line's shape from the old series into the new
+        // one over the same 750 ms as the window zoom.
+        if morphPending {
+            morphPending = false
+            morphStartMs = nowMs
+        }
+        if !morphFrom.isEmpty {
+            let t = (nowMs - morphStartMs) / 750
+            if t >= 1 {
+                morphFrom = []
+            } else {
+                visible = Morph.blend(
+                    from: morphFrom, to: visible, progress: Morph.ease(t),
+                    lo: leftEdge, hi: now, falloff: displayWindow * 0.08)
+            }
+        }
+        lastDrawnLine = visible
+
         // Range easing.
         var values = [Double]()
         values.reserveCapacity(visible.count)
@@ -1090,6 +1122,7 @@ public final class LivelineView: UIView {
         guard scrub else { return }
         switch gesture.state {
         case .began:
+            holdEnclosingScroll()
             isHovering = true
             lastHoverIndex = -1
             if haptics { lightHaptic.prepare() }
@@ -1102,11 +1135,32 @@ public final class LivelineView: UIView {
             updateHover(emitHaptics: true)
             setNeedsDisplay()
         case .ended, .cancelled, .failed:
+            releaseEnclosingScroll()
             isHovering = false
             reportScrub(nil)
         default:
             break
         }
+    }
+
+    /// A scrub owns the finger: disabling each enclosing scroll view's pan
+    /// (which also cancels one already in flight) stops the page moving under
+    /// the crosshair. Android parity: `requestDisallowInterceptTouchEvent`.
+    private func holdEnclosingScroll() {
+        releaseEnclosingScroll()
+        var v = superview
+        while let view = v {
+            if let scroll = view as? UIScrollView, scroll.panGestureRecognizer.isEnabled {
+                scroll.panGestureRecognizer.isEnabled = false
+                heldScrollViews.append(scroll)
+            }
+            v = view.superview
+        }
+    }
+
+    private func releaseEnclosingScroll() {
+        for scroll in heldScrollViews { scroll.panGestureRecognizer.isEnabled = true }
+        heldScrollViews.removeAll()
     }
 
     /// Sends `point` to ``onScrub`` if it differs from the last one sent, so the
